@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Пульт Aura Media</title>
+<style>
+/* Пульт Aura Media v1.0 (10.12.2026), по образцу Пульта Formada v2.1 — строгий ЦУП: белый фон, чёрный текст, синий — ссылки и графики, красный — тревоги и важное. */
+:root{--bg:#f6f7f9;--panel:#ffffff;--panel2:#f0f2f5;--line:#e3e6ea;--ink:#111418;--mut:#5f6670;--lime:#1a56db;--acc:#1a56db;--red:#d92d20;--amber:#b54708;--green:#067647;
+--ig:#e1306c;--yt:#d92d20;--tg:#229ed9;--fb:#1877f2;--th:#111418;--s1:#1a56db;--s2:#16a34a;--s3:#f59e0b;--s4:#e1306c;--s5:#7c3aed;--s6:#9aa1ab}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{margin:0;line-height:1.15;font-weight:700}
+h1{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+h3{font-size:13px;color:var(--mut);font-weight:800;margin:0 0 10px;text-transform:uppercase;letter-spacing:.04em}
+a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(3vw,14px)}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);z-index:20}
+.top{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 0 10px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:6px;background:var(--ink);display:grid;place-items:center;color:#fff;font-style:normal}
+.upd{color:var(--mut);font-size:13px;text-align:right}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--mut);font-weight:800;font-size:14px;padding:8px 13px;border-radius:10px;min-height:40px;display:flex;align-items:center;gap:6px}
+nav a:hover{background:var(--panel);color:var(--ink);text-decoration:none}
+nav a.on{background:var(--ink);color:#fff}
+nav a .b{background:var(--red);color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
+nav a.on .b{background:#fff;color:var(--red)}
+main{padding:22px 0 60px}
+.page{display:none}.page.on{display:block;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.lead{color:var(--mut);margin:0 0 18px}
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:block;color:inherit}
+a.tile:hover{border-color:var(--lime);text-decoration:none}
+.tile .k{font-size:13px;color:var(--mut);font-weight:600}
+.tile .big{font-size:clamp(26px,3.2vw,36px);color:var(--ink);margin:6px 0 2px}
+.d{font-size:13px;font-weight:800}.up{color:var(--green)}.dn{color:var(--red)}.z{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.grid2e{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.fig{position:relative;height:240px;touch-action:pan-y}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig .hl{fill:color-mix(in srgb,var(--lime) 10%,transparent)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;flex:none}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;max-width:300px;box-shadow:0 6px 24px #0002;display:none}
+#tip b{font-size:13px}#tip .tr{display:flex;justify-content:space-between;gap:14px}#tip .tr span:first-child{color:var(--mut)}
+#tip .t2{color:var(--mut);margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.plat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.plat .big{font-size:28px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-size:12px;font-weight:800;white-space:nowrap}th[data-k]{cursor:pointer;user-select:none}th[data-k]:hover{color:var(--ink)}th.sorted{color:var(--lime)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--panel2)}
+.scroll{overflow-x:auto}
+.rows .r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;align-items:start}
+.rows .r:last-child{border:0}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%}
+.pill{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:9px;background:var(--panel2);color:var(--mut);white-space:nowrap}
+.pill.ok{background:#dcfae6;color:var(--green)}.pill.warn{background:#fef0c7;color:var(--amber)}.pill.bad{background:#fee4e2;color:var(--red)}
+.more{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer;min-height:40px;width:100%}
+.more:hover{border-color:var(--lime);color:var(--lime)}
+.slots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.slot{border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.3;min-width:112px;background:#fff}.slot b{display:block;font-size:14px}.slot.ok{background:#e8f7ee;border-color:#b5e2c4}.slot.due{background:#e3edff;border-color:#b8cdf5}.slot.miss{background:#fdecec;border-color:#f2b8b8;color:#b42318}.slot.wait{color:var(--mut)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.seg button{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 12px;font-weight:800;font-size:13px;cursor:pointer;min-height:36px}
+.seg button.on{border-color:var(--lime);color:var(--lime)}
+.grid-week{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;font-size:14px}
+.grid-week div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.grid-week .h{background:none;border:0;color:var(--mut);font-weight:800;padding:4px}
+.grid-week .today{border-color:var(--lime);color:var(--lime)}
+.note{color:var(--mut);font-size:13px;margin-top:8px}
+.verdict{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:16px;padding:20px;font-size:17px;line-height:1.45}
+.verdict small{display:block;color:var(--mut);font-size:12px;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+.li{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}.li:last-child{border:0}
+.li .m{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:12px}
+.act{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin-top:10px}
+.act .p{grid-row:span 2;font-weight:800;font-size:12px;border-radius:8px;padding:6px 9px;height:fit-content}
+.act .w{color:var(--mut);font-size:13px}
+.act.done{opacity:.8}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px}
+.card.need{border-left:4px solid var(--red)}.card .t{font-weight:800}.card .meta{color:var(--mut);font-size:13px;margin:2px 0 8px}
+.card .body{font-size:14px;background:var(--panel2);border-radius:10px;padding:10px 12px;margin:8px 0;max-height:220px;overflow:auto;white-space:normal}
+.card .cm{font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:8px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}.btn.ok{background:var(--green);border-color:var(--green);color:#fff}.btn.no{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:wait}
+textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:80px;margin-top:8px;resize:vertical}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-weight:600;font-size:14px}
+.st{font-size:12px;font-weight:800;padding:2px 8px;border-radius:9px;white-space:nowrap}
+#gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+#gate form{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px;width:min(420px,100%);display:grid;gap:14px}
+#gate input[type=password]{font:16px inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+#gate button{font-weight:800;font-size:16px;padding:12px;border-radius:10px;border:0;background:var(--ink);color:#fff;cursor:pointer;min-height:44px}
+#gate label{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+#app{display:none}
+.tsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.tsum .tile{cursor:pointer;border-top:4px solid var(--c,var(--line))}.tsum .tile.on{border-color:var(--ink);border-top-color:var(--c)}
+.dayline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 0;font-weight:800}
+.dayline .pill{font-size:13px;padding:4px 10px}
+.tt td small{display:block;color:var(--mut);font-size:12px}
+.tt td a{word-break:break-word}
+.pth{display:block;color:var(--mut);font-size:12px;word-break:break-all}
+.why{font-size:13px;color:var(--mut);background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:10px}
+@media(max-width:900px){.grid2,.grid3,.grid2e{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.board,.plat{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .big{font-size:26px}.plat .big{font-size:24px}
+  table{font-size:13px}.grid-week{font-size:12px}.upd{font-size:11px}.top{padding:10px 0 6px}.verdict{font-size:15px}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<div id="gate"><form id="f" autocomplete="on">
+  <div class="logo"><i>A</i>Пульт Aura Media</div>
+  <div class="note" style="margin:0">Закрытая страница. Цифры зашифрованы — введи пароль.</div>
+  <input type="text" name="username" value="aura-hq" autocomplete="username" hidden>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Пароль" required>
+  <label><input id="rem" type="checkbox" checked> Запомнить на этом устройстве</label>
+  <button id="go">Открыть</button>
+  <div id="msg" class="note" role="status"></div>
+</form></div>
+
+<div id="app">
+<header><div class="wrap">
+  <div class="top"><div class="logo"><i>A</i>Пульт Aura Media</div><div class="upd" id="upd"></div></div>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap">
+  <section class="page" id="p-board">
+    <h1>Табло</h1><p class="lead">Главное за неделю: сайт auramedia.uz, соцсети, заявки агентству, бот. Нажми на плитку — откроется раздел.</p>
+    <div class="board" id="board"></div>
+    <div class="grid2"><div class="panel"><h3>Мнение аналитика</h3><div id="boardVerdict"></div><a href="#analytics" class="note" style="display:inline-block">Что делать — в «Аналитике» →</a></div>
+      <div class="panel"><h3>Выйдет сам</h3><div class="slots" id="boardSlots" style="margin-bottom:8px"></div><div class="rows" id="boardWait"></div></div></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Визиты на сайт, 30 дней</h3><div class="fig" id="figBoard"></div></div>
+      <div class="panel"><h3>Что вышло за 3 дня</h3><div class="rows" id="boardOut"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-social">
+    <h1>Соцсети</h1><p class="lead">Instagram, Telegram, YouTube, Threads, Facebook. История подписчиков копится с 10.12.2026 — каждый час.</p>
+    <div class="plat" id="plat"></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Подписчики по дням</h3><div class="fig" id="figFol"></div><div class="legend" id="folLeg"></div></div>
+      <div class="panel"><h3>Просмотры постов по дню выхода, 14 дней</h3><div class="fig" id="figViews"></div><div class="legend" id="viewsLeg"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Сколько выходит, 14 дней</h3><div class="fig" id="figCnt" style="height:180px"></div><div class="legend" id="cntLeg"></div></div>
+  </section>
+
+  <section class="page" id="p-posts">
+    <h1>Посты и ролики</h1><p class="lead">Последние посты всех площадок. Нажми на заголовок колонки — отсортирую.</p>
+    <div class="seg" id="postSeg"></div>
+    <div class="panel scroll"><table><thead><tr><th data-k="time">Когда</th><th>Где</th><th>Что</th><th class="n" data-k="views">Просмотры</th><th class="n hide-m" data-k="reach">Охват</th><th class="n hide-m" data-k="shares">Репост.</th><th class="n hide-m" data-k="saved">Сохр.</th><th class="n" data-k="react">Реакции</th></tr></thead><tbody id="posts"></tbody></table>
+    <div id="postsMore"></div></div>
+    <div class="note">Telegram — просмотры с публичной страницы канала. Facebook-страница пока без постов. Реакции = лайки + комментарии.</div>
+  </section>
+
+  <section class="page" id="p-site">
+    <h1>Сайт auramedia.uz</h1><p class="lead">Яндекс Метрика. Наведи на столбик — покажу, откуда пришли люди в этот день.</p>
+    <div class="board" id="siteBoard"></div>
+    <div class="grid2">
+      <div class="panel"><h3>Визиты по дням и источникам, 30 дней</h3><div class="fig" id="figSite"></div><div class="legend" id="siteLeg"></div></div>
+      <div class="panel"><h3>Откуда приходят, 7 дней</h3><div class="rows" id="src"></div></div>
+    </div>
+    <div class="panel scroll" style="margin-top:14px"><h3>Цели — то, ради чего медиа: заявки и переходы в агентство</h3>
+      <table><thead><tr><th>Цель</th><th class="n">7 дней</th><th class="n">30 дней</th></tr></thead><tbody id="goals"></tbody></table>
+      <div class="note">Главные для Aura Agency: «Переход на сайт Aura Agency», «Заявка на бесплатный разбор рекламы», «Прислать работу в редакцию», «Подписка на Telegram-канал».</div></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Страницы входа, 7 дней</h3><div class="rows" id="entries"></div></div>
+      <div class="panel"><h3>Самые читаемые страницы, 30 дней</h3><div class="rows" id="pv"></div></div>
+    </div>
+    <div class="grid2e">
+      <div class="panel"><h3>Что ищут в поиске, 30 дней</h3><div class="rows" id="phr"></div><div class="note" id="phrNote"></div></div>
+      <div class="panel"><h3>Поисковики · соцсети · сайты, 30 дней</h3><div class="rows" id="srcMore"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Страны, 30 дней</h3><div class="rows" id="countries"></div></div>
+  </section>
+
+  <section class="page" id="p-traffic">
+    <h1>Откуда заходят</h1><p class="lead">Органика сайта auramedia.uz: поисковики, прямые заходы, соцсети и ссылки. Нажми на день в графике — всё ниже покажется за этот день.</p>
+    <div class="seg" id="trPer"></div>
+    <div class="tsum" id="trSum"></div>
+    <div class="dayline" id="trDay"></div>
+    <div class="panel" style="margin-top:14px"><h3>Органика по дням</h3><div class="fig" id="figTr"></div><div class="legend" id="trLeg"></div></div>
+    <h2 style="margin:26px 0 10px;font-size:20px">🔎 Поисковики</h2>
+    <div class="grid2e">
+      <div class="panel"><h3>Какие страницы выходят в поиске</h3><div class="rows" id="trSPages"></div></div>
+      <div class="panel"><h3>По каким запросам находят (Google)</h3><div class="rows" id="trPhr"></div><div id="trPhrWhy"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Поисковые системы</h3><div class="rows" id="trEng"></div></div>
+    <h2 style="margin:26px 0 10px;font-size:20px">↪️ Прямые заходы</h2>
+    <div class="grid2e">
+      <div class="panel"><h3>Куда заходят напрямую</h3><div class="rows" id="trDPages"></div></div>
+      <div class="panel"><h3>Чем открывают (30 дней)</h3><div class="rows" id="trDBr"></div><div class="why">Прямой заход — человек открыл ссылку без адреса источника: набрал auramedia.uz, открыл из закладок, из Telegram, WhatsApp или заметок. Приложения-браузеры (Google, Яндекс, Instagram) подсказывают, откуда он пришёл.</div></div>
+    </div>
+    <h2 style="margin:26px 0 10px;font-size:20px">📱 Соцсети и креативы</h2>
+    <div class="grid2e">
+      <div class="panel"><h3>С каких соцсетей</h3><div class="rows" id="trNet"></div></div>
+      <div class="panel"><h3>Куда ведут из соцсетей</h3><div class="rows" id="trNPages"></div></div>
+    </div>
+    <div class="panel scroll" style="margin-top:14px"><h3>Из каких постов и креативов (UTM-метки)</h3>
+      <table class="tt"><thead><tr><th>Пост / креатив</th><th>Площадка</th><th>Куда привёл</th><th class="n">Визиты</th></tr></thead><tbody id="trUtm"></tbody></table><div id="trUtmMore"></div>
+      <div class="why" id="trUtmWhy"></div></div>
+    <h2 style="margin:26px 0 10px;font-size:20px">🔗 Ссылки с других сайтов</h2>
+    <div class="panel"><div class="rows" id="trRef"></div></div>
+    <p class="note" style="margin-top:18px">Итоги и график — без роботов. В разбивках по страницам и соцсетям Метрика роботов не отделяет, поэтому там цифры бывают на 1–2 больше.</p>
+    <div class="panel scroll" style="margin-top:10px"><h3>Каждый день</h3>
+      <table><thead><tr><th>День</th><th class="n">Поиск</th><th class="n">Прямые</th><th class="n">Соцсети</th><th class="n">Ссылки</th><th class="n">Мессенджеры</th><th class="n"><b>Органика</b></th><th class="n hide-m">Внутри сайта</th><th class="n hide-m">Роботы</th></tr></thead><tbody id="trDays"></tbody></table><div id="trDaysMore"></div></div>
+  </section>
+
+  <section class="page" id="p-content">
+    <h1>Материалы на сайте</h1><p class="lead">База роликов, новости, статьи, люди и агентства. Нажми на столбик — покажу, что вышло в этот день.</p>
+    <div class="board" id="cBoard"></div>
+    <div class="panel" style="margin-top:14px"><h3>Новые материалы по дате, 30 дней</h3><div class="fig" id="figC"></div><div class="legend" id="cLeg"></div><div class="note">Для роликов — дата самой рекламы, для новостей и статей — дата публикации.</div></div>
+    <div class="panel" style="margin-top:14px"><h3 id="cTitle">Последние</h3><div class="seg" id="cSeg"></div><div class="rows" id="cList"></div></div>
+  </section>
+
+  <section class="page" id="p-vitrina">
+    <h1>Витрина и радар</h1><p class="lead">Витрина — реклама брендов из библиотеки Meta. Радар — новые ролики на YouTube-каналах брендов и агентств Центральной Азии.</p>
+    <div class="board" id="vBoard"></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Новые кампании в витрине по дням</h3><div class="fig" id="figV"></div></div>
+      <div class="panel"><h3>Форматы кампаний</h3><div class="rows" id="vFmt"></div></div>
+    </div>
+    <div class="panel scroll" style="margin-top:14px"><h3>Бренды</h3><table><thead><tr><th>Бренд</th><th class="hide-m">Страна</th><th class="n">Новых за 7 дней</th><th class="n">Активных</th><th class="n">Всего</th></tr></thead><tbody id="vBrands"></tbody></table><div id="vBrandsMore"></div></div>
+    <div class="panel scroll" style="margin-top:14px"><h3>Радар: ролики за 7 дней, по просмотрам</h3><table><thead><tr><th>Вышел</th><th>Ролик</th><th class="hide-m">Канал</th><th class="n">Просмотры</th><th>На сайте</th></tr></thead><tbody id="rTop"></tbody></table><div id="rTopMore"></div></div>
+  </section>
+
+  <section class="page" id="p-bot">
+    <h1>Эфир</h1><p class="lead">С 10.12 всё выходит само, без «ОК»: бот @auramedia_press_bot ставит время и публикует. Здесь видно, что выйдет и когда, и что уже вышло. «⛔ Не выкладывать» — если что-то совсем не так. <button class="btn" id="botRefresh" style="min-height:32px;padding:4px 10px;margin-left:6px">↻ Обновить</button> <span class="note" id="botLive"></span></p>
+    <h3>Эфир сегодня</h3><div class="slots" id="slots"></div>
+    <h3>Выйдет сам</h3><div id="wait"></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Публикуется сейчас</h3><div class="rows" id="appr"></div></div>
+      <div class="panel"><h3>Вышло за 3 дня</h3><div class="rows" id="pub"></div></div>
+    </div>
+    <div class="panel" style="margin-top:14px"><h3>Остановлено</h3><div class="rows" id="rej"></div></div>
+  </section>
+
+  <section class="page" id="p-work">
+    <h1>Автозадачи</h1><p class="lead">Задачи завода на Mac Диёры и в облаке. Последний запуск — по записи задачи в GitHub. Красная цифра на вкладке — сколько задач молчат дольше, чем должны.</p>
+    <div id="alerts"></div>
+    <div class="panel scroll" style="margin-top:14px"><h3>Задачи</h3><table><thead><tr><th>Задача</th><th>Расписание</th><th>Последний раз</th><th class="n">За 7 дней</th></tr></thead><tbody id="tasks"></tbody></table></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Выкладки сайта</h3><div class="rows" id="deploys"></div></div>
+      <div class="panel"><h3>Кто что сделал</h3><div class="seg" id="whoSeg"></div><div class="rows" id="commits"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-analytics">
+    <h1>Аналитика</h1><p class="lead" id="anDate"></p>
+    <div class="verdict" id="anVerdict"></div>
+    <div class="grid2e">
+      <div class="panel"><h3>Что работает</h3><div id="anWorks"></div></div>
+      <div class="panel"><h3>Что мешает</h3><div id="anProblems"></div></div>
+    </div>
+    <h3 style="margin-top:22px">Что делаем</h3><div id="anActions"></div>
+    <div class="panel" style="margin-top:18px"><h3>Ошибки сбора данных</h3><div class="rows" id="errs"></div></div>
+  </section>
+</main>
+<div id="tip" role="tooltip"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=x=>typeof x==='number'?x.toLocaleString('ru-RU').replace(/,/g,' '):'—';
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const PL={instagram:['Instagram','--ig','https://instagram.com/auramedia.asia'],telegram:['Telegram','--tg','https://t.me/auramedia_asia'],youtube:['YouTube','--yt','https://youtube.com/@auramedia_asia'],threads:['Threads','--th','https://threads.net/@auramedia.asia'],facebook:['Facebook','--fb','https://facebook.com/1512456968616995']};
+const col=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const KIND={telegram:'✈️',instagram:'📸',article:'📰',reel:'🎬'};
+const KNAME={telegram:'Telegram',instagram:'Instagram',article:'Статья'};
+const SRC={'Internal traffic':'внутри сайта','Search engine traffic':'поисковики','Direct traffic':'прямые заходы','Link traffic':'ссылки с сайтов','Social network traffic':'соцсети','Messenger traffic':'мессенджеры','Recommendation system traffic':'рекомендации','Ad traffic':'реклама','Cached page traffic':'кэш','Saved page traffic':'сохранённые'};
+const SRCCOL=['--s1','--s2','--s3','--s4','--s5','--s6'];
+const CT={video:['Ролики','--s1'],news:['Новости','--s2'],article:['Статьи','--s3']};
+const PAGES=[['board','Табло'],['social','Соцсети'],['posts','Посты'],['site','Сайт'],['traffic','Откуда заходят'],['content','Материалы'],['vitrina','Витрина и радар'],['bot','Эфир'],['work','Автозадачи'],['analytics','Аналитика']];
+const DAYS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const dm=s=>s?`${s.slice(8,10)}.${s.slice(5,7)}`:'';
+const tz=()=>new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tashkent'}));
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayList=k=>{const t=tz();return [...Array(k)].map((_,i)=>{const d=new Date(t);d.setDate(t.getDate()-(k-1-i));return isoD(d)})};
+const hoursAgo=s=>(Date.now()-Date.parse(s.replace(' ','T')+':00+05:00'))/36e5;
+const ago=s=>{if(!s)return '—';const h=hoursAgo(s);return h<1?'только что':h<24?Math.round(h)+' ч назад':Math.round(h/24)+' дн назад'};
+
+async function unlock(pw){
+  const [k,d]=await Promise.all([fetch('key.enc.json',{cache:'no-store'}).then(r=>r.json()),fetch('data.enc.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json())]);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const ak=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(k.salt),iterations:k.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pk8=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(k.iv)},ak,ub(k.ct));
+  const priv=await crypto.subtle.importKey('pkcs8',pk8,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+  const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},priv,ub(d.wk));
+  const dk=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(d.iv)},dk,ub(d.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+const delta=(a,b)=>{if(typeof a!=='number'||typeof b!=='number')return '<span class="d z">—</span>';if(b===0&&a>0)return '<span class="d z">первая неделя</span>';const x=a-b;return `<span class="d ${x>0?'up':x<0?'dn':'z'}">${x>0?'+':''}${n(x)}</span>`};
+
+const tip=$('tip');
+function showTip(html,ev){tip.innerHTML=html;tip.style.display='block';const r=tip.getBoundingClientRect();let x=ev.clientX+14,y=ev.clientY+14;
+  if(x+r.width>innerWidth-8)x=ev.clientX-r.width-14;if(x<8)x=8;if(y+r.height>innerHeight-8)y=ev.clientY-r.height-14;tip.style.left=x+'px';tip.style.top=y+'px'}
+const hideTip=()=>tip.style.display='none';
+addEventListener('scroll',hideTip,{passive:true});
+
+function chart(el,series,{bars=false,stack=false,labels=[],tipFn=null,onClick=null}={}){
+  let geo=null,sel=-1;
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;const pl=36,pr=8,pt=10,pb=22;const len=Math.max(1,labels.length);
+    const tot=i=>stack?series.reduce((a,s)=>a+(s.v[i]||0),0):Math.max(0,...series.map(s=>s.v[i]||0));
+    const mx=Math.max(1,...labels.map((_,i)=>tot(i)));
+    const bw=(W-pl-pr)/len;const x=i=>bars?pl+(i+.5)*bw:pl+(len===1?(W-pl-pr)/2:i*(W-pl-pr)/(len-1));const y=v=>pt+(H-pt-pb)*(1-v/mx);
+    const hw=bars?bw:Math.max(10,(W-pl-pr)/Math.max(1,len-1));
+    let g=sel>=0?`<rect class="hl" x="${x(sel)-hw/2}" y="${pt}" width="${hw}" height="${H-pt-pb}" rx="4"/>`:'';
+    for(let t=0;t<=3;t++){const v=mx*t/3,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="${col('--line')}"/><text x="${pl-6}" y="${yy+4}" fill="${col('--mut')}" font-size="11" text-anchor="end">${n(Math.round(v))}</text>`}
+    const step=Math.max(1,Math.ceil(len/(W<520?5:9)));labels.forEach((l,i)=>{if((i%step===0&&len-1-i>=step/2)||i===len-1)g+=`<text x="${x(i)}" y="${H-5}" fill="${col('--mut')}" font-size="11" text-anchor="middle">${esc(dm(l))}</text>`});
+    if(bars){labels.forEach((_,i)=>{let acc=0;series.forEach((s,si)=>{const v=s.v[i]||0;if(!v)return;const c=col(s.c);
+        if(stack){const y1=y(acc+v),y0=y(acc);g+=`<rect x="${pl+i*bw+bw*.14}" y="${y1}" width="${bw*.72}" height="${Math.max(0,y0-y1)}" fill="${c}"/>`;acc+=v}
+        else{const w=bw*.72/series.length;g+=`<rect x="${pl+i*bw+bw*.14+si*w}" y="${y(v)}" width="${w}" height="${Math.max(0,H-pb-y(v))}" rx="2" fill="${c}"/>`}})})}
+    else series.forEach(s=>{const c=col(s.c);const pts=s.v.map((v,i)=>typeof v==='number'?`${x(i)},${y(v)}`:null).filter(Boolean);
+      if(pts.length>1)g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      s.v.forEach((v,i)=>{if(typeof v==='number')g+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===sel?5:3.5}" fill="${c}"/>`})});
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;geo={pl,pr,W,len,bw};};
+  const idx=ev=>{const r=el.getBoundingClientRect(),px=ev.clientX-r.left;if(!geo)return -1;const {pl,pr,W,len,bw}=geo;
+    const i=bars?Math.floor((px-pl)/bw):Math.round((px-pl)/((W-pl-pr)/Math.max(1,len-1)));return i>=0&&i<len?i:-1};
+  el.onpointermove=ev=>{const i=idx(ev);if(i<0){hideTip();if(sel!==-1){sel=-1;draw()}return}if(i!==sel){sel=i;draw()}if(tipFn)showTip(tipFn(i),ev)};
+  el.onpointerleave=()=>{hideTip();sel=-1;draw()};
+  el.onclick=ev=>{const i=idx(ev);if(i>=0&&onClick)onClick(i)};
+  if(onClick)el.style.cursor='pointer';
+  new ResizeObserver(draw).observe(el);draw();
+}
+const tipRows=(title,rows,extra='')=>`<b>${esc(title)}</b>`+rows.map(([k,v,c])=>`<div class="tr"><span>${c?`<span class="dot" style="background:var(${c})"></span>`:''}${esc(k)}</span><span>${v}</span></div>`).join('')+(extra?`<div class="t2">${extra}</div>`:'');
+const legend=(el,items)=>{el.innerHTML=items.map(([t,c])=>`<span><span class="dot" style="background:var(${c})"></span>${esc(t)}</span>`).join('')};
+
+function list(el,arr,f,{limit=6,empty='пусто'}={}){
+  if(!arr.length){el.innerHTML=`<div class="note">${empty}</div>`;return}
+  let open=false;const paint=()=>{el.innerHTML=(open?arr:arr.slice(0,limit)).map(f).join('')+(arr.length>limit?`<button class="more">${open?'Свернуть':'Показать все ('+arr.length+')'}</button>`:'');
+    const b=el.querySelector('.more');if(b)b.onclick=()=>{open=!open;paint()}};paint();
+}
+function seg(el,opts,cb,start){let cur=start??opts[0][0];const paint=()=>{el.innerHTML=opts.map(([k,t])=>`<button class="${k===cur?'on':''}" data-k="${esc(k)}">${esc(t)}</button>`).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;paint();cb(cur)})};paint();cb(cur)}
+function table(tb,moreEl,thead,rows,rowF,{limit=25,key=null}={}){
+  let k=key,dir=-1,open=false;
+  const paint=()=>{const arr=k?[...rows].sort((a,b)=>{const x=a[k]??-1,y=b[k]??-1;return (x>y?1:x<y?-1:0)*dir}):rows;
+    tb.innerHTML=(open?arr:arr.slice(0,limit)).map(rowF).join('')||'<tr><td colspan="9" class="note">пусто</td></tr>';
+    moreEl.innerHTML=arr.length>limit?`<button class="more">${open?'Свернуть':'Показать все ('+arr.length+')'}</button>`:'';const b=moreEl.querySelector('.more');if(b)b.onclick=()=>{open=!open;paint()};
+    if(thead)thead.querySelectorAll('th[data-k]').forEach(th=>th.classList.toggle('sorted',th.dataset.k===k))};
+  if(thead)thead.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{if(k===th.dataset.k)dir=-dir;else{k=th.dataset.k;dir=-1}paint()});
+  paint()}
+const bar=(v,mx,c='--s1')=>`<div class="bar"><i style="width:${Math.max(2,Math.round(100*v/Math.max(1,mx)))}%;background:var(${c})"></i></div>`;
+const rowBar=(label,v,mx,c,extra='')=>`<div class="r"><span>${label}${bar(v,mx,c)}${extra}</span><span><b>${n(v)}</b></span></div>`;
+
+function route(){const h=(location.hash||'#board').slice(1);const p=PAGES.some(([k])=>k===h)?h:'board';
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+p));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  const cur=document.querySelector('#nav a.on');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  scrollTo(0,0);hideTip()}
+addEventListener('hashchange',route);
+
+let HQ={},LIVE=null,D=null;
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+async function api(name,body){if(!HQ.secret)throw new Error('нет ключа пульта');const r=await fetch(HQ.api+'?api='+name,{method:'POST',headers:{'content-type':'application/json','x-hq-secret':HQ.secret},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({error:'нет ответа'}));if(!r.ok||j.error)throw new Error(j.error||r.status);return j}
+function safeHtml(h){const src=new DOMParser().parseFromString('<div>'+String(h||'').replace(/\n/g,'<br>')+'</div>','text/html').body.firstChild;const OK=['b','strong','i','em','u','s','a','br','code','blockquote'];
+  const build=n=>{const f=document.createDocumentFragment();n.childNodes.forEach(c=>{if(c.nodeType===3)f.appendChild(document.createTextNode(c.textContent));else if(c.nodeType===1){const t=c.tagName.toLowerCase();
+    if(OK.includes(t)){const e=document.createElement(t);if(t==='a'&&/^https?:\/\//.test(c.getAttribute('href')||'')){e.href=c.getAttribute('href');e.target='_blank';e.rel='noopener'}e.appendChild(build(c));f.appendChild(e)}else f.appendChild(build(c))}});return f};
+  const d=document.createElement('div');d.appendChild(build(src));return d.innerHTML}
+
+/* ───── бот ───── */
+const isVid=b=>(b.images||[]).some(u=>/\.(mp4|mov)(\?|$)/i.test(u));
+const kindIcon=b=>b.kind==='instagram'&&isVid(b)?'🎬':(KIND[b.kind]||'•');
+const bAt=b=>b.updated_at?new Date(b.updated_at).toLocaleString('sv-SE',{timeZone:'Asia/Tashkent'}).slice(0,16):(b.at||'');
+const bUrl=b=>b.url||(b.published_message_id?'https://t.me/auramedia_asia/'+b.published_message_id:null);
+const tk=t=>new Date(t).toLocaleString('sv-SE',{timeZone:'Asia/Tashkent'}).slice(0,16);
+const dueTxt=b=>{if(!b.due)return'';const t=tk(b.due),d=tk(Date.now());return t.slice(0,10)===d.slice(0,10)?'сегодня '+t.slice(11):dm(t)};
+const pubLinks=b=>{let p={};try{p=JSON.parse(b.pub||'{}')}catch(e){};const L=[['yt','YouTube'],['ig','Instagram'],['fb','Facebook'],['tg','Telegram'],['th','Threads']].filter(([k])=>/^https?:/.test(p[k]||'')).map(([k,n])=>`<a href="${esc(p[k])}" target="_blank" rel="noopener">${n}</a>`);
+  const u=b.published_message_id?`<a href="https://t.me/auramedia_asia/${b.published_message_id}" target="_blank" rel="noopener">Telegram</a>`:'';return [...L,u].filter(Boolean).join(' · ')};
+async function refreshBot(){try{const j=await api('hq_list');LIVE=j.drafts;renderBot(LIVE,false);$('botLive').textContent='живые данные, '+new Date().toTimeString().slice(0,5)}catch(e){$('botLive').textContent='живой список недоступен ('+e.message+'), показаны данные на время обновления пульта'}}
+// Эфир сегодня: каждый слот — вышло / выйдет / ждём материал / ПРОПУЩЕН (красным, если время прошло больше 15 минут, а не вышло)
+const SLOTS=[['08:30','Бриф','tg-brief-'],['12:00','Ролик','short-','12'],['16:00','Ролик','short-','16'],['16:00','Цифра дня','tg-num-'],['20:00','Ролик','short-','20'],['20:00','Вечерний','tg-eve-']];
+function renderSlots(B){const day=tk(Date.now()).slice(0,10),now=Date.now();
+  const html=SLOTS.filter(x=>x[2]==='short-'||day>='2026-12-11').map(([t,name,pre,h])=>{const id=pre+day+(h?'-'+h:'');const d=B.find(b=>b.id===id||b.id.startsWith(id+'-'));
+    const at=Date.parse(day+'T'+t+':00+05:00');let c,st;
+    if(d&&d.status==='published'){c='ok';const l=pubLinks(d);st='✅ вышло'+(l?' · '+l:'')}
+    else if(d&&['approved','publishing'].includes(d.status)){c='due';st='⏳ публикуется'}
+    else if(d&&d.status==='sent'&&d.due){c=now>at+15*6e4?'miss':'due';st=c==='miss'?'⚠️ опаздывает':'🗓 готов, выйдет сам'}
+    else if(d&&d.status==='rejected'){c='wait';st='⛔ остановлен'}
+    else if(now>at+15*6e4){c='miss';st='❌ пропущен — материала нет'}
+    else{c='wait';st='ждём материал'}
+    return `<div class="slot ${c}" title="${esc(d?d.title:'')}"><b>${t} · ${name}</b>${st}</div>`}).join('');
+  $('slots').innerHTML=html;const bs=$('boardSlots');if(bs)bs.innerHTML=html}
+function renderBot(B,stale){
+  renderSlots(B);
+  const wait=B.filter(b=>['sent','needs_edit'].includes(b.status)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  $('wait').innerHTML=wait.length?wait.map(b=>{const cm=(b.comments||[]).slice(-2).map(c=>`<div class="cm">${c.mode==='edit'?'✏️':'💬'} ${esc(c.text)}</div>`).join('');
+    const imgs=(b.images||[]).filter(u=>!/\.(mp4|mov)/i.test(u)).slice(0,4).concat(b.photo_url?[b.photo_url]:[]);
+    const pics=imgs.length?`<div style="display:flex;gap:6px;overflow-x:auto;margin:8px 0">${imgs.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="" loading="lazy" style="height:110px;border-radius:8px;border:1px solid var(--line)"></a>`).join('')}</div>`:'';
+    const vid=(b.images||[]).find(u=>/\.(mp4|mov)/i.test(u));
+    const body=b.text_html?`<details><summary class="note" style="cursor:pointer">Показать текст</summary><div class="body">${safeHtml(b.text_html)}</div></details>`:'';
+    return `<div class="card ${b.status==='sent'?'need':''}" data-id="${esc(b.id)}"><div class="t">${kindIcon(b)} ${esc(b.title)}</div>
+      <div class="meta">${KNAME[b.kind]||esc(b.kind)} · ${b.status==='needs_edit'?'<span class="st" style="background:#fef0c7;color:var(--amber)">на правке — ждём новую версию</span>':b.due?`<span class="st" style="background:#e3edff;color:#004aad">🗓 выйдет ${esc(dueTxt(b))}</span>`:b.kind==='article'?'статья — выложит задача «Новости»':'без времени — ждёт решения'}${b.link?` · <a href="${esc(b.link)}" target="_blank" rel="noopener">ссылка</a>`:''}${vid?` · <a href="${esc(vid)}" target="_blank" rel="noopener">смотреть ролик</a>`:''}</div>
+      ${pics}${body}${cm}
+      ${stale||!HQ.secret?'':`<div class="btns">${b.due?'<button class="btn" data-a="ok">▶️ Выложить сейчас</button><button class="btn" data-a="comment">💬 Заметка</button><button class="btn no" data-a="no">⛔ Не выкладывать</button>':'<button class="btn ok" data-a="ok">✅ ОК</button><button class="btn" data-a="edit">✏️ Правка</button><button class="btn" data-a="comment">💬 Комментарий</button><button class="btn no" data-a="no">🚫 Не надо</button>'}</div><div class="form"></div>`}</div>`}).join(''):'<div class="note">в очереди пусто — следующие ролики задачи соберут к своему эфиру</div>';
+  $('wait').querySelectorAll('.card').forEach(c=>c.querySelectorAll('.btn').forEach(btn=>btn.onclick=()=>act(c,btn.dataset.a)));
+  const li=(b,p)=>{const u=bUrl(b);return `<div class="r"><span>${kindIcon(b)} ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(b.title)}</a>`:esc(b.title)}</span><span class="pill ${p}">${esc(dm(bAt(b)))}</span></div>`};
+  list($('appr'),B.filter(b=>['approved','publishing'].includes(b.status)),b=>li(b,'warn'),{empty:'очередь пуста'});
+  const since3=Date.now()-3*864e5;
+  list($('pub'),B.filter(b=>b.status==='published'&&Date.parse(bAt(b).replace(' ','T')+':00+05:00')>since3),b=>{const l=pubLinks(b);return `<div class="r"><span>${kindIcon(b)} ${esc(b.title)}${l?`<div class="note" style="margin:2px 0 0">${l}</div>`:''}</span><span class="pill ok">${esc(dm(bAt(b)))}</span></div>`},{empty:'за 3 дня ничего'});
+  list($('rej'),B.filter(b=>b.status==='rejected'),b=>li(b,'bad'),{limit:4,empty:'нет'});
+  list($('boardWait'),wait,b=>`<div class="r"><span>${kindIcon(b)} <a href="#bot">${esc(b.title)}</a></span><span class="pill ${b.due?'ok':'warn'}">${b.due?esc(dueTxt(b)):b.status==='needs_edit'?'правка':'без времени'}</span></div>`,{limit:6,empty:'очередь пуста'});
+  const nW=wait.filter(b=>b.due).length;const a=document.querySelector('#nav a[data-p="bot"]');if(a)a.innerHTML='Эфир'+(nW?`<span class="b">${nW}</span>`:'');
+  const t=document.querySelector('[data-tile="wait"] .big');if(t)t.textContent=nW;
+}
+async function act(card,a){const id=card.dataset.id,title=card.querySelector('.t').textContent.trim();
+  if(a==='edit'||a==='comment'){const f=card.querySelector('.form');f.innerHTML=`<textarea placeholder="${a==='edit'?'Что поправить? Одним сообщением':'Комментарий'}"></textarea><div class="btns"><button class="btn ok">Отправить</button><button class="btn">Отмена</button></div>`;
+    const [send,cancel]=f.querySelectorAll('.btn');f.querySelector('textarea').focus();cancel.onclick=()=>f.innerHTML='';
+    send.onclick=async()=>{const t=f.querySelector('textarea').value.trim();if(!t)return;send.disabled=true;try{const j=await api('hq_act',{id,act:a,text:t});toast(j.message||'Готово');refreshBot()}catch(e){toast('Ошибка: '+e.message);send.disabled=false}};return}
+  if(!confirm(a==='ok'?`Выложить «${title}» сейчас, не дожидаясь эфира?`:`Не выкладывать «${title}»?`))return;
+  card.querySelectorAll('.btn').forEach(b=>b.disabled=true);
+  try{const j=await api('hq_act',{id,act:a});toast(j.message||'Готово');refreshBot()}catch(e){toast('Ошибка: '+e.message);card.querySelectorAll('.btn').forEach(b=>b.disabled=false)}}
+
+/* ───── автозадачи ───── */
+function cronEvery(c){ // сколько часов между запусками (с запасом)
+  const parts=c.split(' / ').map(x=>x.trim().split(/\s+/));
+  const hours=new Set(),dows=new Set();parts.forEach(p=>{p[1].split(',').forEach(h=>hours.add(h));(p[4]||'*').split(',').forEach(d=>dows.add(d))});
+  if(!dows.has('*'))return 7*24/dows.size+12;return 24/Math.max(1,hours.size)+10}
+function cronText(c){const DN={'1':'пн','2':'вт','3':'ср','4':'чт','5':'пт','6':'сб','0':'вс','7':'вс'};
+  return c.split(' / ').map(x=>{const p=x.trim().split(/\s+/);const t=p[1].split(',').map(h=>`${h}:${p[0].padStart(2,'0')}`).join(', ');return (p[4]&&p[4]!=='*'?p[4].split(',').map(d=>DN[d]||d).join(', ')+' ':'')+t}).join(' · ')}
+const ackGet=k=>{try{return localStorage.getItem('ack:'+k)}catch(e){return null}};const ackSet=(k,v)=>{try{localStorage.setItem('ack:'+k,v)}catch(e){}};
+function lateTasks(){return (D.work?.tasks||[]).map(t=>{const lim=cronEvery(t.cron);const h=t.last?hoursAgo(t.last.when):Infinity;return {...t,lim,h,late:h>lim}}).filter(t=>t.late&&t.last)
+  .map(t=>({...t,key:'late:'+t.id+'|'+(t.last?.when||'никогда')})).map(t=>({...t,acked:ackGet(t.key)}))}
+function renderWork(){const W=D.work;if(!W){$('tasks').innerHTML='<tr><td colspan="4" class="note">нет данных</td></tr>';return}
+  const late=lateTasks(),open=late.filter(t=>!t.acked);
+  $('alerts').innerHTML=open.length?open.map(t=>`<div class="card need"><div class="t">⏰ «${esc(t.title)}» ${t.last?'давно не запускалась':'ещё ни разу не отметилась'}</div>
+    <div class="meta">${t.last?`последний раз ${esc(dm(t.last.when))} в ${esc(t.last.when.slice(11))} — ${Math.round(t.h)} ч назад`:'записей в GitHub нет'}. По расписанию: ${esc(cronText(t.cron))}.</div>
+    <div class="note">Задачи идут на Mac Диёры: если он был выключен или задача на паузе — это нормально, скрой. Иначе — напиши «посмотри автозадачи Aura».</div>
+    <div class="btns"><button class="btn" data-k="${esc(t.key)}">✓ Понятно, скрыть</button></div></div>`).join(''):'<div class="card"><div class="t">✓ Всё в порядке</div><div class="meta">Все задачи отмечались вовремя.</div></div>';
+  $('alerts').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ackSet(b.dataset.k,'1');renderWork();toast('Скрыто')});
+  $('tasks').innerHTML=W.tasks.map(t=>{const l=late.find(x=>x.id===t.id);const st=!t.last?'<span class="pill">ещё не было</span>':l?(l.acked?'<span class="pill">скрыто</span>':'<span class="pill bad">давно</span>'):'<span class="pill ok">в порядке</span>';
+    return `<tr><td><b>${esc(t.title)}</b>${t.about?`<br><span class="note">${esc(t.about)}</span>`:''}</td><td>${esc(cronText(t.cron))}</td>
+      <td>${t.last?`${esc(dm(t.last.when))} ${esc(t.last.when.slice(11))} ${st}<br><a href="${esc(t.last.url)}" target="_blank" rel="noopener" class="note">${esc(t.last.msg.slice(0,90))}</a>`:'— '+st}</td><td class="n">${n(t.n7)}</td></tr>`}).join('');
+  list($('deploys'),W.deploys,r=>`<div class="r"><span><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a><br><small class="note">${esc(dm(r.when))} ${esc(r.when.slice(11))}</small></span><span class="pill ${r.status!=='completed'?'warn':r.ok==='success'?'ok':'bad'}">${r.status!=='completed'?'идёт':r.ok==='success'?'успешно':'ошибка'}</span></div>`,{limit:6});
+  const who=[...new Set(W.commits.map(c=>c.who))];
+  seg($('whoSeg'),[['all','Все'],...who.map(w=>[w,w])],k=>list($('commits'),W.commits.filter(c=>k==='all'||c.who===k),c=>`<div class="r"><span><a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.msg)}</a><br><small class="note">${esc(c.who)}</small></span><span class="pill">${esc(dm(c.when))} ${esc(c.when.slice(11))}</span></div>`,{limit:10}));
+  const nl=open.length;const a=document.querySelector('#nav a[data-p="work"]');if(a)a.innerHTML='Автозадачи'+(nl?`<span class="b">${nl}</span>`:'');
+}
+
+/* вкладка «Откуда заходят» */
+const TR=[['organic','Поиск','--s1'],['direct','Прямые','--s2'],['social','Соцсети','--s4'],['referral','Ссылки','--s3'],['messenger','Мессенджеры','--s5']];
+const TRK=TR.map(t=>t[0]);
+let TRS={per:7,day:null,only:null};
+function renderTraffic(D){
+  const T=D.traffic;const ids=['trSum','figTr','trSPages','trPhr','trEng','trDPages','trDBr','trNet','trNPages','trRef'];
+  if(!T){ids.forEach(i=>$(i).innerHTML='<div class="note">Метрика недоступна в этом запуске</div>');return}
+  const AT={};(D.content?.items||[]).forEach(a=>{const p=a.url.replace('https://auramedia.uz','');AT[p]=a.title;AT['/uz'+p]=a.title+' (UZ)';AT['/en'+p]=a.title+' (EN)'});
+  const PN={'/':'Главная','/uz/':'Главная (UZ)','/en/':'Главная (EN)','/vitrina/':'Витрина рекламы','/uz/vitrina/':'Витрина (UZ)','/en/vitrina/':'Витрина (EN)','/en/production-uzbekistan/':'Production in Uzbekistan (EN)','/socseti/':'Соцсети брендов','/aura-agency/':'Кейсы Aura Agency','/video/':'Все ролики','/novosti/':'Все новости','/stati/':'Все статьи','/kto-snimaet/':'Кто снимает','/mnenie/':'Мнение','/o-redakcii/':'О редакции','/brendy/':'Бренды','/agentstva/':'Агентства','/lyudi/':'Люди'};
+  ['/uz','/en'].forEach(l=>Object.keys(PN).filter(k=>!/^\/(uz|en)\//.test(k)&&k!=='/').forEach(k=>{if(!PN[l+k])PN[l+k]=PN[k]+' ('+l.slice(1).toUpperCase()+')'}));
+  const PFX=[['/video/','Ролик'],['/novosti/','Новость'],['/stati/','Статья'],['/lyudi/','Люди'],['/agentstva/','Агентство'],['/brendy/','Бренд'],['/razbor/','Разбор'],['/vitrina/','Витрина']];
+  const human=p=>{const f=PFX.find(([k])=>p.includes(k));if(!f)return '';const rest=p.split(f[0])[1].replace(/\/$/,'').replace(/[-/]+/g,' ').trim();return rest?`${f[1]}: ${rest}`:f[1]};
+  const page=p=>{const t=AT[p]||PN[p]||human(p);return `<a href="https://auramedia.uz${esc(p)}" target="_blank" rel="noopener">${esc(t||p)}</a>${t?`<small class="pth">${esc(p)}</small>`:''}`};
+  const allDays=dayList(T.days||60);
+  const draw=()=>{
+    const days=allDays.slice(-TRS.per);const inP=d=>TRS.day?d===TRS.day:d>=days[0];
+    const prevDays=allDays.slice(-2*TRS.per,-TRS.per);const inPrev=d=>!TRS.day&&prevDays.includes(d);
+    const sumT=(t,f)=>T.daily.filter(r=>r.t===t&&f(r.d)).reduce((a,r)=>a+r.v,0);
+    $('trPer').innerHTML=[[7,'7 дней'],[14,'14 дней'],[30,'30 дней']].map(([k,t])=>`<button data-k="${k}" class="${TRS.per===k?'on':''}">${t}</button>`).join('');
+    $('trPer').querySelectorAll('button').forEach(b=>b.onclick=()=>{TRS.per=+b.dataset.k;TRS.day=null;draw()});
+    const tot=f=>TRK.reduce((a,t)=>a+sumT(t,f),0);
+    $('trSum').innerHTML=[['all','Органика всего','--ink',tot(inP),tot(inPrev)],...TR.map(([t,nm,c])=>[t,nm,c,sumT(t,inP),sumT(t,inPrev)])]
+      .map(([t,nm,c,v,pv])=>`<div class="tile${TRS.only===t?' on':''}" data-t="${t}" style="--c:var(${c})"><div class="k">${nm}</div><div class="big">${n(v)}</div>${TRS.day?'<span class="d z">за день</span>':pv?delta(v,pv)+' <span class="d z">к прошлым '+TRS.per+' дн.</span>':'<span class="d z">раньше данных нет</span>'}</div>`).join('');
+    $('trSum').querySelectorAll('.tile').forEach(e=>e.onclick=()=>{const t=e.dataset.t;TRS.only=(t==='all'||TRS.only===t)?null:t;draw()});
+    $('trDay').innerHTML=TRS.day?`<span>Показан день ${dm(TRS.day)}</span><button class="btn" id="trReset" style="min-height:32px;padding:4px 10px">× вернуть период</button>`:`<span class="note" style="margin:0">Период: ${dm(days[0])}–${dm(days[days.length-1])}${TRS.only?' · только «'+TR.find(t=>t[0]===TRS.only)[1]+'»':''}</span>`;
+    if(TRS.day)$('trReset').onclick=()=>{TRS.day=null;draw()};
+    const ser=TR.filter(([t])=>!TRS.only||TRS.only===t).map(([t,nm,c])=>({name:nm,c,v:days.map(d=>sumT(t,x=>x===d))}));
+    chart($('figTr'),ser,{bars:true,stack:true,labels:days,
+      tipFn:i=>{const rb=(T.robots.find(r=>r.d===days[i])||{}).v||0;const inn=sumT('internal',x=>x===days[i]);
+        return tipRows(`${dm(days[i])} — органика ${n(ser.reduce((a,s)=>a+s.v[i],0))}`,ser.filter(s=>s.v[i]).map(s=>[s.name,n(s.v[i]),s.c]),`переходы внутри сайта ${n(inn)}${rb?` · роботы ${n(rb)} (не считаем)`:''}<br>нажми — покажу этот день`)},
+      onClick:i=>{TRS.day=TRS.day===days[i]?null:days[i];draw()}});
+    $('trLeg').innerHTML=ser.map(s=>`<span><span class="dot" style="background:var(${s.c})"></span>${esc(s.name)}</span>`).join('');
+    const grp=(rows,key)=>{const m={};rows.forEach(r=>{const k=key(r);(m[k]=m[k]||{k,v:0,rows:[]}).v+=r.v;m[k].rows.push(r)});return Object.values(m).sort((a,b)=>b.v-a.v)};
+    const bar=(v,mx,c)=>`<div class="bar"><i style="width:${v/Math.max(1,mx)*100}%;background:var(${c})"></i></div>`;
+    const row=(l,v,mx,c,sub='')=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line)"><div class="r" style="border:0;padding:0"><span>${l}${sub?`<div class="note" style="margin:2px 0 0">${sub}</div>`:''}</span><b>${n(v)}</b></div>${bar(v,mx,c)}</div>`;
+    const L=T.land.filter(r=>inP(r.d));
+    // поиск
+    const S=T.search.filter(r=>inP(r.d));const sp=grp(S,r=>r.p);const ms=sp[0]?.v;
+    list($('trSPages'),sp,g=>row(page(g.k),g.v,ms,'--s1',[...new Set(g.rows.map(r=>r.e))].join(', ')),{limit:8,empty:'из поисковиков за этот период заходов нет'});
+    const eng=grp(S,r=>r.e);list($('trEng'),eng,g=>row(esc(g.k),g.v,eng[0]?.v,'--s1'),{empty:'нет'});
+    const G=(T.gsc||[]).filter(r=>inP(r.d));
+    if(G.length){const gq=Object.values(G.reduce((m,r)=>{const o=m[r.q]=m[r.q]||{q:r.q,clicks:0,imp:0,pos:[],pages:new Set()};o.clicks+=r.clicks;o.imp+=r.imp;o.pos.push(r.pos);o.pages.add(r.p);return m},{})).sort((a,b)=>b.imp-a.imp||b.clicks-a.clicks);
+      const mi=Math.max(...gq.map(o=>o.imp));
+      list($('trPhr'),gq,o=>row(esc(o.q),o.imp,mi,'--s1',`кликов ${n(o.clicks)} · место ~${(o.pos.reduce((a,b)=>a+b,0)/o.pos.length).toFixed(1)} · ${[...o.pages].slice(0,2).map(p=>esc(AT[p]||p)).join(', ')}`),{limit:12});
+      const gl=(T.gsc||[]).reduce((m,r)=>r.d>m?r.d:m,'');
+      $('trPhrWhy').innerHTML=`<div class="why">Google Search Console: цифра справа — сколько раз нас показали по запросу; ниже — клики и среднее место в выдаче. Google отдаёт данные с задержкой 2–3 дня (последний день: ${dm(gl)}).</div>`}
+    else if(T.gsc&&T.gsc.length){$('trPhr').innerHTML='<div class="note">За эти дни Google ещё не отдал данные — у него задержка 2–3 дня. Выбери период подлиннее.</div>';$('trPhrWhy').innerHTML=''}
+    else{const ph=grp(T.phrases.filter(r=>inP(r.d)),r=>r.q);
+      list($('trPhr'),ph,g=>row(esc(g.k),g.v,ph[0]?.v,'--s1',[...new Set(g.rows.map(r=>AT[r.p]||r.p))].slice(0,2).map(esc).join(', ')),{limit:10,empty:'Запросов пока не видно.'});
+      $('trPhrWhy').innerHTML=T.gsc===null?'<div class="why">Google не передаёт запросы в Метрику — почти весь наш поиск из Google. Чтобы видеть ключевые фразы, показы и место в выдаче, нужно подключить Google Search Console к auramedia.uz.</div>':''}
+    // прямые
+    const dp=grp(L.filter(r=>r.t==='direct'),r=>r.p);
+    list($('trDPages'),dp,g=>row(page(g.k),g.v,dp[0]?.v,'--s2'),{limit:8,empty:'прямых заходов нет'});
+    const BRN={'Google: mobile app':'приложение Google (Discover/поиск)','Яндекс с Алисой: мобильное приложение':'приложение Яндекса','HeadlessChrome':'роботы'};
+    list($('trDBr'),T.direct_br,r=>row(esc(BRN[r.br]||r.br),r.v,T.direct_br[0]?.v,'--s2'),{limit:6});
+    // соцсети
+    const NETN={Facebook:'Facebook / Instagram (Meta)'};
+    const SO=T.social.filter(r=>inP(r.d));const net=grp(SO,r=>r.n);
+    list($('trNet'),net,g=>row(esc(NETN[g.k]||g.k),g.v,net[0]?.v,'--s4'),{empty:'из соцсетей заходов нет'});
+    const np=grp(SO,r=>r.p);list($('trNPages'),np,g=>row(page(g.k),g.v,np[0]?.v,'--s4',[...new Set(g.rows.map(r=>NETN[r.n]||r.n))].join(', ')),{limit:8,empty:'нет'});
+    const U=grp(T.utm.filter(r=>inP(r.d)),r=>[r.s,r.m,r.c,r.ct,r.p].join('|'));
+    const UN={telegram:'Telegram-канал',instagram:'Instagram',threads:'Threads',youtube:'YouTube',facebook:'Facebook'};
+    const uRows=U.map(g=>{const r=g.rows[0];return `<tr><td><b>${esc(r.c||'—')}</b>${r.ct?`<small>креатив: ${esc(r.ct)}</small>`:''}</td><td>${esc(UN[r.s]||r.s)}</td><td>${page(r.p)}</td><td class="n">${n(g.v)}</td></tr>`});
+    let uOpen=false;const uPaint=()=>{$('trUtm').innerHTML=uRows.length?(uOpen?uRows:uRows.slice(0,8)).join(''):'<tr><td colspan="4" class="note">за этот период переходов по меткам нет</td></tr>';
+      $('trUtmMore').innerHTML=uRows.length>8?`<button class="more">${uOpen?'Свернуть':'Показать все ('+uRows.length+')'}</button>`:'';const b=$('trUtmMore').querySelector('.more');if(b)b.onclick=()=>{uOpen=!uOpen;uPaint()}};uPaint();
+    $('trUtmWhy').innerHTML='UTM-метка — хвост ссылки (?utm_source=…), по которому видно, из какого поста пришёл человек. Если ссылки в Telegram, Threads и YouTube ставить с метками, здесь будет видно каждый пост. В Instagram ссылки в подписях не кликаются — оттуда приходят без метки, как «соцсеть» или «прямые».';
+    const rf=grp(T.ref.filter(r=>inP(r.d)),r=>r.r);list($('trRef'),rf,g=>row(esc(g.k),g.v,rf[0]?.v,'--s3',[...new Set(g.rows.map(r=>AT[r.p]||r.p))].slice(0,3).map(esc).join(', ')),{empty:'С других сайтов заходов пока нет.'});
+    // по дням
+    const dl=(TRS.day?[TRS.day]:days).slice().reverse();
+    const tr=dl.map(d=>{const v=t=>sumT(t,x=>x===d);const o=TRK.reduce((a,t)=>a+v(t),0);const rb=(T.robots.find(r=>r.d===d)||{}).v||0;
+      return `<tr style="cursor:pointer" data-d="${d}"><td>${dm(d)} <span class="note">${DAYS[(new Date(d).getDay()+6)%7]}</span></td>${TRK.map(t=>`<td class="n">${v(t)||'·'}</td>`).join('')}<td class="n"><b>${n(o)}</b></td><td class="n hide-m">${v('internal')||'·'}</td><td class="n hide-m">${rb||'·'}</td></tr>`});
+    let dOpen=false;const dPaint=()=>{$('trDays').innerHTML=(dOpen?tr:tr.slice(0,10)).join('');$('trDays').querySelectorAll('tr').forEach(e=>e.onclick=()=>{TRS.day=e.dataset.d;draw();$('p-traffic').scrollIntoView({behavior:'smooth'})});
+      $('trDaysMore').innerHTML=tr.length>10?`<button class="more">${dOpen?'Свернуть':'Показать все ('+tr.length+')'}</button>`:'';const b=$('trDaysMore').querySelector('.more');if(b)b.onclick=()=>{dOpen=!dOpen;dPaint()}};dPaint();
+  };
+  draw();
+}
+
+/* ───── главное ───── */
+function render(){
+  $('upd').innerHTML=`обновлено ${esc(dm(D.updated))} в ${esc(D.updated.slice(11))}<br>${ago(D.updated)}`;
+  $('nav').innerHTML=PAGES.map(([k,t])=>`<a href="#${k}" data-p="${k}">${t}</a>`).join('');
+  HQ=D.hq||{};
+  const S=D.site,F=D.followers||{},C=D.content,V=D.vitrina,R=D.radar,B=D.bot||[];
+  const G=name=>(S?.goals||[]).find(g=>g.name.includes(name));
+  const folSum=Object.values(F).reduce((a,v)=>a+(v?.followers||0),0);
+  const hist=D.followers_history||[];const wk=hist.find(h=>h.date>=dayList(8)[0]);
+  const folWeek=wk?Object.keys(PL).reduce((a,k)=>a+(wk[k]||0),0):null;
+  const since3=dayList(3)[0];
+  const tiles=[
+    ['site','Визиты на сайт, 7 дней',S?.week.visits,S?delta(S.week.visits,S.week.prev_visits)+(S.week.prev_visits?' <span class="note">к прошлой неделе</span>':''):''],
+    ['site','Люди на сайте, 7 дней',S?.week.users,S?`<span class="note">${n(S.week.views)} просмотров · ${Math.round((S.week.duration||0)/60)} мин в среднем</span>`:''],
+    ['site','Переходы в Aura Agency, 30 дней',G('Aura Agency')?.m,`<span class="note">за 7 дней: ${n(G('Aura Agency')?.w)}</span>`],
+    ['site','Заявки на разбор, 30 дней',(G('разбор')?.m??0)+(G('Прислать работу')?.m??0),`<span class="note">разбор ${n(G('разбор')?.m)} · прислали работу ${n(G('Прислать работу')?.m)}</span>`],
+    ['social','Подписчики во всех соцсетях',folSum,folWeek!=null&&hist.length>1?delta(folSum,folWeek)+' <span class="note">за неделю</span>':Object.entries(F).map(([k,v])=>`<span class="note">${PL[k]?.[0]||k} ${n(v?.followers)}</span>`).join(' · ')],
+    ['posts','Постов за 3 дня',(D.posts||[]).filter(p=>p.time>=since3).length,`<span class="note">${n((D.posts||[]).filter(p=>p.time>=since3).reduce((a,p)=>a+(p.views||0),0))} просмотров</span>`],
+    ['bot','Выйдет сам',B.filter(b=>b.status==='sent'&&b.due).length,`<span class="note">вышло за 3 дня ${n(B.filter(b=>b.status==='published'&&Date.parse(bAt(b).replace(' ','T')+':00+05:00')>Date.now()-3*864e5).length)}</span>`,'wait'],
+    ['content','Роликов в базе',C?.counts.video,`<span class="note">${n(C?.counts.news)} новостей · ${n(C?.counts.article)} статей</span>`],
+    ['vitrina','Кампаний в витрине',V?.active,`<span class="note">активных · всего ${n(V?.total)}</span>`],
+    ['vitrina','Радар: роликов за 7 дней',R?.fresh7,`<span class="note">${n(R?.channels)} каналов брендов</span>`]];
+  $('board').innerHTML=tiles.map(([p,k,v,d,id])=>`<a class="tile" href="#${p}"${id?` data-tile="${id}"`:''}><div class="k">${esc(k)}</div><div class="big">${n(v)}</div>${d||''}</a>`).join('');
+  const A=D.analysis;$('boardVerdict').innerHTML=A?`<div style="font-size:16px">${esc(A.verdict)}</div>`:'<div class="note">ещё нет</div>';
+
+  /* сайт */
+  if(S){const days=dayList(30);const by={};S.daily_sources.forEach(r=>{(by[r.src]=by[r.src]||{})[r.date]=r.visits});
+    const srcs=Object.keys(by).sort((a,b)=>Object.values(by[b]).reduce((x,y)=>x+y,0)-Object.values(by[a]).reduce((x,y)=>x+y,0));
+    const top=srcs.slice(0,5);const rest=srcs.slice(5);
+    const ser=top.map((s,i)=>({name:SRC[s]||s,c:SRCCOL[i],v:days.map(d=>by[s][d]||0)}));
+    if(rest.length)ser.push({name:'другое',c:SRCCOL[5],v:days.map(d=>rest.reduce((a,s)=>a+(by[s][d]||0),0))});
+    const tipF=i=>tipRows(dm(days[i]),ser.filter(s=>s.v[i]).map(s=>[s.name,n(s.v[i]),s.c]),`всего: <b>${n(ser.reduce((a,s)=>a+s.v[i],0))}</b>`);
+    chart($('figSite'),ser,{bars:true,stack:true,labels:days,tipFn:tipF});legend($('siteLeg'),ser.map(s=>[s.name,s.c]));
+    chart($('figBoard'),ser,{bars:true,stack:true,labels:days,tipFn:tipF});
+    const w=S.week;$('siteBoard').innerHTML=[['Визиты, 7 дней',w.visits,delta(w.visits,w.prev_visits)],['Люди, 7 дней',w.users,delta(w.users,w.prev_users)],['Просмотры, 7 дней',w.views,''],['Отказы',w.bounce+'%',''],['Время на сайте',Math.floor(w.duration/60)+' мин '+(w.duration%60)+' с','']]
+      .map(([k,v,d])=>`<div class="tile"><div class="k">${k}</div><div class="big">${typeof v==='number'?n(v):esc(v)}</div>${d}</div>`).join('');
+    const mx=Math.max(1,...S.sources.map(s=>s.visits));list($('src'),S.sources,s=>rowBar(esc(SRC[s.name]||s.name),s.visits,mx),{limit:8});
+    $('goals').innerHTML=S.goals.map(g=>{const key=/Agency|разбор|Прислать|Telegram/.test(g.name);return `<tr><td>${key?'<b>':''}${esc(g.name)}${key?'</b>':''}</td><td class="n">${g.w?'<b>'+n(g.w)+'</b>':'0'}</td><td class="n">${n(g.m)}</td></tr>`}).join('');
+    const pg=p=>`<a href="https://auramedia.uz${esc(p)}" target="_blank" rel="noopener">${esc(p)}</a>`;
+    const me=Math.max(1,...S.entries.map(s=>s.visits));list($('entries'),S.entries,s=>rowBar(pg(s.path),s.visits,me,'--s2',`<small class="note">${Math.round(s.dur/60)} мин в среднем</small>`),{limit:8});
+    const mp=Math.max(1,...S.pv.map(s=>s.views));list($('pv'),S.pv,s=>rowBar(pg(s.path),s.views,mp,'--s3',`<small class="note">${n(s.users)} чел.</small>`),{limit:8});
+    list($('phr'),S.phrases,s=>`<div class="r"><span>${esc(s.q)}</span><span><b>${n(s.visits)}</b></span></div>`,{limit:10,empty:'пока нет — Яндекс отдаёт фразы не всегда, Google их скрывает'});
+    $('phrNote').innerHTML='Запросы Google, показы и место в выдаче — во вкладке <a href="#traffic">«Откуда заходят»</a>.';
+    const sm=[...S.engines.map(x=>['🔎 '+x.name,x.visits]),...S.social.map(x=>['📱 '+x.name,x.visits]),...S.refs.map(x=>['🔗 '+x.name,x.visits])];const ms=Math.max(1,...sm.map(x=>x[1]));
+    list($('srcMore'),sm,x=>rowBar(esc(x[0]),x[1],ms,'--s4'),{limit:10});
+    const mc=Math.max(1,...S.countries.map(s=>s.visits));list($('countries'),S.countries,s=>rowBar(esc(s.name),s.visits,mc,'--s5'),{limit:10});
+  }else{$('siteBoard').innerHTML='<div class="note">Метрика не ответила — см. ошибки в «Аналитике»</div>'}
+
+  /* соцсети */
+  $('plat').innerHTML=Object.entries(PL).map(([k,[t,c,u]])=>{const v=F[k];const extra=k==='youtube'&&v?`<span class="note">${n(v.videos)} роликов · ${n(v.views)} просмотров</span>`:k==='instagram'&&v?`<span class="note">${n(v.media)} публикаций</span>`:'';
+    return `<a class="tile" href="${u}" target="_blank" rel="noopener" style="border-top:4px solid var(${c})"><div class="k">${t}</div><div class="big">${n(v?.followers)}</div>${extra}</a>`}).join('');
+  const hd=hist.map(h=>h.date);const fser=Object.entries(PL).map(([k,[t,c]])=>({name:t,c,v:hist.map(h=>h[k]??null)}));
+  chart($('figFol'),fser,{labels:hd,tipFn:i=>tipRows(dm(hd[i]),fser.map(s=>[s.name,n(s.v[i]),s.c]))});legend($('folLeg'),fser.map(s=>[s.name,s.c]));
+  const d14=dayList(14);const P=D.posts||[];
+  const vser=Object.entries(PL).filter(([k])=>k!=='facebook').map(([k,[t,c]])=>({name:t,c,v:d14.map(d=>P.filter(p=>p.platform===k&&p.time.slice(0,10)===d).reduce((a,p)=>a+(p.views||0),0))}));
+  chart($('figViews'),vser,{bars:true,stack:true,labels:d14,tipFn:i=>tipRows(dm(d14[i]),vser.filter(s=>s.v[i]).map(s=>[s.name,n(s.v[i]),s.c]),P.filter(p=>p.time.slice(0,10)===d14[i]).slice(0,5).map(p=>esc(p.title.slice(0,60))).join('<br>'))});legend($('viewsLeg'),vser.map(s=>[s.name,s.c]));
+  const cser=vser.map(s=>({...s,v:d14.map(d=>P.filter(p=>PL[p.platform][0]===s.name&&p.time.slice(0,10)===d).length)}));
+  chart($('figCnt'),cser,{bars:true,stack:true,labels:d14,tipFn:i=>tipRows(dm(d14[i]),cser.filter(s=>s.v[i]).map(s=>[s.name,n(s.v[i]),s.c]))});legend($('cntLeg'),cser.map(s=>[s.name,s.c]));
+
+  /* посты */
+  const plats=[...new Set(P.map(p=>p.platform))];
+  seg($('postSeg'),[['all','Все'],...plats.map(p=>[p,PL[p]?.[0]||p])],k=>{const rows=P.filter(p=>k==='all'||p.platform===k).map(p=>({...p,react:(p.likes||0)+(p.comments||0)}));
+    table($('posts'),$('postsMore'),$('p-posts').querySelector('thead'),rows,p=>`<tr><td class="n" style="text-align:left">${esc(dm(p.time))}<br><small class="note">${esc(p.time.slice(11))}</small></td><td><span class="dot" style="background:var(${PL[p.platform][1]})"></span>${esc(PL[p.platform][0])}<br><small class="note">${esc(p.format||'')}</small></td>
+      <td>${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`:esc(p.title)}</td><td class="n">${n(p.views)}</td><td class="n hide-m">${n(p.reach)}</td><td class="n hide-m">${n(p.shares)}</td><td class="n hide-m">${n(p.saved)}</td><td class="n">${n(p.react)}</td></tr>`)});
+
+  /* материалы */
+  if(C){const c=C.counts;$('cBoard').innerHTML=[['Ролики в базе',c.video,`${n(c.analysis)} с разбором`],['Новости',c.news,''],['Статьи и гиды',c.article,''],['Люди',c.people,''],['Агентства и продакшены',c.agencies,''],['Переводы UZ / EN',c.i18n.uz+' / '+c.i18n.en,'файлов перевода']]
+      .map(([k,v,d])=>`<div class="tile"><div class="k">${k}</div><div class="big">${typeof v==='number'?n(v):esc(v)}</div><span class="note">${esc(d)}</span></div>`).join('');
+    const d30=dayList(30);const cs=Object.entries(CT).map(([k,[t,cc]])=>({name:t,c:cc,k,v:d30.map(d=>C.items.filter(i=>i.type===k&&i.date===d).length)}));
+    let filt={type:'all',day:null};
+    const paint=()=>{const arr=C.items.filter(i=>(filt.type==='all'||i.type===filt.type)&&(!filt.day||i.date===filt.day));
+      $('cTitle').textContent=filt.day?'Вышло '+dm(filt.day):'Последние';
+      list($('cList'),arr,i=>`<div class="r"><span><span class="dot" style="background:var(${CT[i.type][1]})"></span><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a><br><small class="note">${esc([i.brand,i.rubric,i.country,i.agency&&'агентство: '+i.agency].filter(Boolean).join(' · '))}</small></span><span class="pill">${esc(dm(i.date))}</span></div>`,{limit:12})};
+    chart($('figC'),cs,{bars:true,stack:true,labels:d30,tipFn:i=>tipRows(dm(d30[i]),cs.filter(s=>s.v[i]).map(s=>[s.name,n(s.v[i]),s.c]),'нажми — покажу список'),onClick:i=>{filt.day=filt.day===d30[i]?null:d30[i];paint();$('cTitle').scrollIntoView({behavior:'smooth',block:'start'})}});
+    legend($('cLeg'),cs.map(s=>[s.name,s.c]));
+    seg($('cSeg'),[['all','Все'],['video','Ролики'],['news','Новости'],['article','Статьи']],k=>{filt.type=k;paint()});
+  }
+
+  /* витрина и радар */
+  if(V||R){$('vBoard').innerHTML=[['Кампаний в витрине',V?.total,'всего собрано'],['Активных сейчас',V?.active,''],['С разбором',V?.analysed,'заметки аналитика'],['Радар: каналов',R?.channels,''],['Радар: роликов за 7 дней',R?.fresh7,'обновлён '+(R?.updated?dm(R.updated.slice(0,10))+' '+R.updated.slice(11):'—')],['Радар → в базу сайта',R?.in_base,'роликов из радара на сайте']]
+      .map(([k,v,d])=>`<div class="tile"><div class="k">${k}</div><div class="big">${n(v)}</div><span class="note">${esc(d)}</span></div>`).join('');}
+  if(V){const vd=V.by_day.map(x=>x.date);chart($('figV'),[{name:'новые',c:'--s1',v:V.by_day.map(x=>x.n)}],{bars:true,labels:vd,tipFn:i=>tipRows(dm(vd[i]),[['новых кампаний',n(V.by_day[i].n),'--s1']])});
+    const FM={carousel:'карусель',image:'картинка',video:'видео'};const mf=Math.max(1,...Object.values(V.formats));
+    $('vFmt').innerHTML=Object.entries(V.formats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>rowBar(esc(FM[k]||k),v,mf,'--s2')).join('');
+    table($('vBrands'),$('vBrandsMore'),null,V.brands,b=>`<tr><td><a href="https://auramedia.uz/vitrina/" target="_blank" rel="noopener">${esc(b.brand)}</a></td><td class="hide-m">${esc(b.country||'')}</td><td class="n">${b.new7?'<b>'+n(b.new7)+'</b>':'0'}</td><td class="n">${n(b.active)}</td><td class="n">${n(b.total)}</td></tr>`,{limit:15})}
+  if(R){table($('rTop'),$('rTopMore'),null,R.top,v=>`<tr><td>${esc(dm(v.published))}</td><td><a href="https://youtu.be/${esc(v.yt)}" target="_blank" rel="noopener">${esc(v.title)}</a><br><small class="note">${esc([v.brand,v.country].filter(Boolean).join(' · '))}</small></td><td class="hide-m">${esc(v.channel)}</td><td class="n">${n(v.views)}</td><td>${v.slug?`<a href="https://auramedia.uz/video/${esc(v.slug)}/" target="_blank" rel="noopener" class="pill ok">есть</a>`:'<span class="pill">нет</span>'}</td></tr>`,{limit:15})}
+
+  /* бот */
+  renderBot(B.map(b=>({...b,updated_at:null})),true);if(HQ.secret)refreshBot();
+  $('botRefresh').onclick=refreshBot;
+
+  /* что вышло */
+  const out=[...(D.posts||[]).filter(p=>p.time>=since3).map(p=>({t:p.time,h:`<span class="dot" style="background:var(${PL[p.platform][1]})"></span><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a>`})),
+    ...(C?.items||[]).filter(i=>i.date>=since3&&i.type!=='video').map(i=>({t:i.date+' 00:00',h:`🌐 <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a>`}))].sort((a,b)=>a.t<b.t?1:-1);
+  list($('boardOut'),out,o=>`<div class="r"><span>${o.h}</span><span class="pill">${esc(dm(o.t))}</span></div>`,{limit:8,empty:'за 3 дня ничего'});
+
+  renderWork();
+  renderTraffic(D);
+
+  /* аналитика */
+  if(A){$('anDate').textContent='Разбор от '+dm(A.date)+'. Обновляю раз в неделю и когда меняется картина.';$('anVerdict').innerHTML='<small>Мнение аналитика</small>'+esc(A.verdict);
+    const li=(arr,c)=>(arr||[]).map((t,i)=>`<div class="li"><span class="m" style="background:${c[0]};color:${c[1]}">${i+1}</span><span>${esc(t)}</span></div>`).join('');
+    $('anWorks').innerHTML=li(A.works,['#dcfae6','#067647']);$('anProblems').innerHTML=li(A.problems,['#fee4e2','#d92d20']);
+    const PC={1:['#d92d20','#fff','Сейчас'],2:['#fef0c7','#b54708','Скоро'],3:['#f0f2f5','#5f6670','Потом']};
+    $('anActions').innerHTML=(A.actions||[]).map(a=>{const p=PC[a.priority]||PC[3];return `<div class="act"><span class="p" style="background:${p[0]};color:${p[1]}">${p[2]}</span><b>${esc(a.what)}</b><span class="w">${esc(a.why)}</span></div>`}).join('')}
+  list($('errs'),D.errors||[],e=>`<div class="r"><span>${esc(e)}</span><span class="pill bad">ошибка</span></div>`,{empty:'всё собралось без ошибок'});
+
+  route();
+}
+
+/* вход */
+const KEY='aura-hq-pw';
+async function openHQ(pw,remember){$('msg').textContent='Открываю…';
+  try{D=await unlock(pw)}catch(e){$('msg').textContent='Неверный пароль';try{localStorage.removeItem(KEY)}catch(_){}return false}
+  if(remember)try{localStorage.setItem(KEY,pw)}catch(_){}
+  $('gate').style.display='none';$('app').style.display='block';render();return true}
+$('f').onsubmit=e=>{e.preventDefault();openHQ($("pw").value,$("rem").checked)};
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(_){}
+if(saved)openHQ(saved,true);
+}
+</script>
+</body>
+</html>
